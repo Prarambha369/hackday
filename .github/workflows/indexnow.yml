@@ -1,0 +1,89 @@
+name: IndexNow
+
+# Tells Bing, Yandex and the other IndexNow engines about new and changed pages
+# once a push to main is live. A manual run submits the whole live sitemap.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  submit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Submit whole sitemap
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/indexnow.mjs all
+
+      # Wait for the "Deploy to Cloudflare Pages" run of this commit. If a newer
+      # push cancelled it, the newer run's IndexNow job covers these changes too,
+      # because its base is the last commit that actually deployed.
+      - name: Wait for the deploy of this commit
+        if: github.event_name == 'push'
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          deadline=$(( $(date +%s) + 20 * 60 ))
+          while :; do
+            read -r status conclusion < <(gh run list --repo "$REPO" --workflow deploy-pages.yml \
+              --commit "$GITHUB_SHA" --event push --limit 1 \
+              --json status,conclusion --jq '.[0] | "\(.status // "none") \(.conclusion // "none")"' || echo "none none")
+            if [ "$status" = completed ]; then
+              echo "deploy finished: $conclusion"
+              echo "conclusion=$conclusion" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            if [ "$(date +%s)" -gt "$deadline" ]; then
+              echo "::error::deploy of $GITHUB_SHA did not finish in 20 minutes (status: $status)"
+              exit 1
+            fi
+            echo "deploy status: ${status}, waiting"
+            sleep 20
+          done
+
+      - name: Find the previously deployed commit
+        if: github.event_name == 'push' && steps.deploy.outputs.conclusion == 'success'
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(gh run list --repo "$REPO" --workflow deploy-pages.yml --branch main \
+            --status success --limit 20 --json headSha \
+            --jq "[.[].headSha | select(. != \"$GITHUB_SHA\")][0] // empty")
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null \
+             || ! git merge-base --is-ancestor "$base" "$GITHUB_SHA"; then
+            base="$BEFORE"
+          fi
+          echo "base: $base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Submit changed pages
+        if: github.event_name == 'push' && steps.deploy.outputs.conclusion == 'success'
+        run: node scripts/indexnow.mjs changed --base "${{ steps.base.outputs.sha }}" --head "$GITHUB_SHA"
+
+      - name: Skip (deploy did not succeed)
+        if: github.event_name == 'push' && steps.deploy.outputs.conclusion != 'success'
+        run: echo "Deploy of $GITHUB_SHA ended as '${{ steps.deploy.outputs.conclusion }}'; nothing submitted."
