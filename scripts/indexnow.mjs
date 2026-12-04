@@ -30,11 +30,12 @@ const POLL_INTERVAL_MS = 15 * 1000;
 const PAGE_RULES = [
   [/^public\/([0-9a-f]{32}\.txt|robots\.txt|sitemap\.xml|_headers|_redirects)$/, []],
   [/^src\/(pages|components)\/CodeOfConduct\.tsx$/, ["/cod"]],
-  [/^src\/pages\/(Index|NotFound)\.tsx$/, ["/"]],
+  [/^src\/pages\/NotFound\.tsx$/, []],
+  [/^src\/pages\/Index\.tsx$/, ["/"]],
   [/^src\/components\/(Navbar|Footer|ThemeToggle)\.tsx$/, ["*"]],
   [/^src\/components\/ui\//, ["*"]],
   [/^src\/(components|data|assets)\//, ["/"]],
-  [/^(src\/|public\/|index\.html$|tailwind\.config\.|postcss\.config\.|vite\.config\.|package(-lock)?\.json$)/, ["*"]],
+  [/^(src\/|public\/|index\.html$|tailwind\.config\.|postcss\.config\.|vite\.config\.)/, ["*"]],
 ];
 
 const args = process.argv.slice(2);
