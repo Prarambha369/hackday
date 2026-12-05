@@ -1,8 +1,11 @@
 import Navbar from "@/components/Navbar";
 import CodeOfConduct from "@/components/CodeOfConduct";
 import Footer from "@/components/Footer";
+import { usePageMeta } from "@/hooks/use-page-meta";
+import { PAGES } from "@/data/seo";
 
 const CodeOfConductPage = () => {
+  usePageMeta(PAGES.cod);
   return (
     <div className="min-h-screen">
       <Navbar />

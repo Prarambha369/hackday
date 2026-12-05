@@ -110,9 +110,9 @@ const Hero = () => {
 
           {/* Subtitle with Underline */}
           <div className="relative inline-block mb-8 animate-fade-in">
-            <p className="text-xl md:text-3xl font-bold text-foreground tracking-tight transform -rotate-1">
+            <h1 className="font-body text-xl md:text-3xl font-bold text-foreground tracking-tight transform -rotate-1">
               Major League Hacking Event in Butwal, Nepal
-            </p>
+            </h1>
             <svg className="absolute -bottom-2 left-0 w-full h-3" viewBox="0 0 200 12" preserveAspectRatio="none">
               <path d="M0,7 Q50,3 100,7 T200,7" stroke="hsl(var(--primary))" strokeWidth="3" fill="none" strokeLinecap="round"/>
             </svg>

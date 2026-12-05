@@ -7,8 +7,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Download, HelpCircle } from "lucide-react";
 import { EVENT } from "@/data/event";
+import { useState } from "react";
 
 const FAQ = () => {
+  const [openItem, setOpenItem] = useState("");
   const faqs = [
     {
       question: "Is it free?",
@@ -64,13 +66,15 @@ const FAQ = () => {
 
         <div className="max-w-4xl mx-auto mb-12">
           <div className="border-4 border-foreground bg-card p-8 transform -rotate-1 shadow-[10px_10px_0px_0px_hsl(var(--foreground))]">
-            <Accordion type="single" collapsible className="w-full">
+            <Accordion type="single" collapsible value={openItem} onValueChange={setOpenItem} className="w-full">
               {faqs.map((faq, index) => (
                 <AccordionItem key={index} value={`item-${index}`} className="border-b-2 border-foreground/20">
                   <AccordionTrigger className="text-left font-black text-lg hover:text-primary font-heading py-4">
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground font-medium text-base pb-4">
+                  {/* forceMount keeps every answer in the prerendered HTML; hidden keeps closed ones
+                      out of view and away from screen readers. */}
+                  <AccordionContent forceMount hidden={openItem !== `item-${index}`} className="text-muted-foreground font-medium text-base pb-4">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>

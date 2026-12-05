@@ -11,8 +11,8 @@
 //     Prints the IndexNow key (from public/<32 hex>.txt).
 //
 // Before submitting, it waits until the live key file returns exactly the key.
-// Pages answers any missing path with index.html and status 200, so a 200 alone
-// proves nothing.
+// Checking the body, not just the status, guards against a fallback page
+// (Pages once answered any missing path with index.html and status 200).
 
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -34,6 +34,7 @@ const PAGE_RULES = [
   [/^src\/pages\/Index\.tsx$/, ["/"]],
   [/^src\/components\/(Navbar|Footer|ThemeToggle)\.tsx$/, ["*"]],
   [/^src\/components\/ui\//, ["*"]],
+  [/^(src\/(data\/seo\.ts|AppShell\.tsx|entry-server\.tsx|main\.tsx)|scripts\/prerender\.mjs)$/, ["*"]],
   [/^src\/(components|data|assets)\//, ["/"]],
   [/^(src\/|public\/|index\.html$|tailwind\.config\.|postcss\.config\.|vite\.config\.)/, ["*"]],
 ];

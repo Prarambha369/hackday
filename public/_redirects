@@ -1,9 +1,9 @@
 # Cloudflare Pages redirects.
 #
-# SPA fallback (the old vercel.json rewrite of /(.*) to /index.html): Cloudflare
-# Pages does this natively. The build has no top-level 404.html, so any path that
-# is not a real file (for example /cod) is served index.html with status 200 and
-# React Router takes over. A "/* /index.html 200" rule is not needed here; Pages
-# rejects it as an infinite loop.
+# The build prerenders each page to its own file (scripts/prerender.mjs):
+# dist/index.html serves /, dist/cod.html serves /cod, and dist/404.html is
+# served with status 404 for every other path (it renders the React NotFound
+# page). So no SPA-fallback rule is needed. Do not add "/* /index.html 200":
+# Pages rejects it as an infinite loop, and it would turn real 404s into 200s.
 #
 # Add real redirects below, one per line: <from> <to> [status]

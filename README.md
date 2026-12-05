@@ -56,19 +56,23 @@ never touch a component.
 Silver, Bronze, Partners, Community Partners. To add one, put a square logo in `public/sponsors/`
 (trim the white space so it fills the circle, about 400×400) and add an entry with its `tier`.
 
-**Event details.** After changing `event.ts`, also update the JSON-LD block and meta
-descriptions in `index.html`, and the system prompt in `supabase/functions/chat/index.ts`.
+**Event details.** After changing `event.ts`, also update the JSON-LD block in `index.html`,
+the page titles and meta descriptions in `src/data/seo.ts`, and the system prompt in
+`supabase/functions/chat/index.ts`.
 
 ## Project structure
 
 ```
-index.html              Meta tags, JSON-LD, no-flash dark-mode script
+index.html              HTML template: meta tags, JSON-LD, no-flash dark-mode script
+scripts/prerender.mjs   Build step: writes prerendered HTML for /, /cod and 404.html
 public/
   sponsors/             Sponsor logos (kebab-case file names)
   og-image.png          Social share image (1200×630)
   robots.txt, sitemap.xml, favicon.*
 src/
-  data/                 Event content (see above)
+  data/                 Event content (see above); seo.ts = per-page title/description
+  entry-server.tsx      Server render entry used by the prerender
+  AppShell.tsx          Providers and routes, shared by browser and prerender
   components/           Page sections: Hero, About, Schedule, Challenges (prizes),
                         Judges, Sponsors, Team, Community, FAQ, Footer, Chatbot,
                         Navbar, ThemeToggle
@@ -82,7 +86,7 @@ supabase/
                         64 KB body cap, input sanitising)
   migrations/           Database migrations
 public/_headers         Cloudflare Pages response headers
-public/_redirects       Cloudflare Pages redirects (SPA fallback is built in)
+public/_redirects       Cloudflare Pages redirects (none needed today)
 vercel.json             Old Vercel SPA rewrite, kept only for rollback
 ```
 
@@ -97,8 +101,13 @@ Every push to `main` builds and deploys through `.github/workflows/deploy-pages.
 also be run by hand from the Actions tab. It needs the repository secret `CLOUDFLARE_API_TOKEN`
 (a token with Cloudflare Pages: Edit) and the repository variable `CLOUDFLARE_ACCOUNT_ID`.
 
-Deep links such as `/cod` work because Pages serves `index.html` for any path that is not a
-file (there is no top-level `404.html`). Headers live in `public/_headers`.
+`npm run build` prerenders the pages at build time (static generation): after the normal Vite
+build it server-renders each route and writes `dist/index.html` (`/`), `dist/cod.html` (`/cod`)
+and `dist/404.html`, each with its own title, description and canonical from `src/data/seo.ts`.
+Crawlers get the full text in the HTML; the browser hydrates it, so the page behaves as before.
+Pages serves `/cod` from `cod.html` and answers any other unknown path with `404.html` and status
+404. When you add a route, add it to `src/data/seo.ts`, `scripts/prerender.mjs` and
+`public/sitemap.xml`. Headers live in `public/_headers`.
 
 Manual deploy:
 
