@@ -70,7 +70,8 @@ const FAQ = () => {
                   <AccordionTrigger className="text-left font-black text-lg hover:text-primary font-heading py-4">
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground font-medium text-base pb-4">
+                  {/* forceMount keeps closed answers in the prerendered HTML; closed items get the hidden attribute. */}
+                  <AccordionContent forceMount className="text-muted-foreground font-medium text-base pb-4">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>

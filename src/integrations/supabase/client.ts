@@ -15,7 +15,8 @@ export const supabase =
   SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY
     ? createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: {
-          storage: localStorage,
+          // undefined during the build-time prerender (no browser storage there).
+          storage: typeof window === 'undefined' ? undefined : window.localStorage,
           persistSession: true,
           autoRefreshToken: true,
         },
