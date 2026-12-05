@@ -15,7 +15,9 @@ const AppShell = () => (
       <Sonner />
       <Routes>
         <Route path="/" element={<Index />} />
-        <Route path="/cod" element={<CodeOfConductPage />} />
+        {/* caseSensitive: Pages serves only /cod from cod.html; /COD gets 404.html, so
+            the router must render NotFound there too (matching markup, real 404). */}
+        <Route path="/cod" caseSensitive element={<CodeOfConductPage />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
