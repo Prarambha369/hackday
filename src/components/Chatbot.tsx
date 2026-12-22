@@ -65,11 +65,15 @@ const Chatbot = () => {
       ]);
     } catch (error) {
       console.error("Error:", error);
+      // FunctionsHttpError carries the Response; 429 = the chat function's rate limit.
+      const tooMany = (error as { context?: Response })?.context?.status === 429;
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "Sorry, I encountered an error. Please try again.",
+          content: tooMany
+            ? "You're sending messages too quickly. Please wait a minute and try again, or email support@butwalhacks.com."
+            : "Sorry, I encountered an error. Please try again.",
         },
       ]);
     } finally {
