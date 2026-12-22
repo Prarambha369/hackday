@@ -1,14 +1,33 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
-const ALLOWED_ORIGINS = new Set([
-  "https://hackday.butwalhacks.com",
-  "https://hackday-navy.vercel.app",
-  "http://localhost:8080",
-]);
+import { ALLOWED_ORIGINS, clientIp, hashIp, isAllowedOrigin } from "./guard.ts";
 
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 1000;
 const MAX_BODY_BYTES = 64 * 1024;
+// A real visitor types a handful of questions; a script hits these fast.
+const PER_IP_PER_MINUTE = 6;
+const PER_IP_PER_DAY = 60;
+const SITE_PER_DAY = 1500;
+
+/** Count this request in Postgres; returns null if allowed, else the limit hit ('minute' | 'day' | 'global'). */
+const rateLimit = async (req: Request): Promise<string | null> => {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing");
+  const res = await fetch(`${url}/rest/v1/rpc/chat_rate_limit`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_ip_hash: await hashIp(clientIp(req.headers)),
+      p_per_minute: PER_IP_PER_MINUTE,
+      p_per_day: PER_IP_PER_DAY,
+      p_global_per_day: SITE_PER_DAY,
+    }),
+  });
+  // Fail closed: if the limiter is down, don't spend the AI key unmetered.
+  if (!res.ok) throw new Error(`rate limit check failed: ${res.status} ${await res.text()}`);
+  return await res.json();
+};
 
 class PayloadTooLargeError extends Error {}
 
@@ -66,7 +85,7 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  if (req.method !== "POST" || (origin && !ALLOWED_ORIGINS.has(origin))) {
+  if (req.method !== "POST" || !isAllowedOrigin(origin)) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -95,6 +114,19 @@ serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const limited = await rateLimit(req);
+    if (limited) {
+      return new Response(JSON.stringify({ error: "Too many requests", limit: limited }), {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "Retry-After": limited === "minute" ? "60" : "3600",
+        },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
