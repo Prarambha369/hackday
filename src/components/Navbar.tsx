@@ -10,11 +10,16 @@ import { useNavigate } from "react-router-dom";
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [showNext, setShowNext] = useState(true);
+  const [showNext, setShowNext] = useState(false);
   const navigate = useNavigate();
 
-  // The page is rendered at build time, so the visitor's clock decides when the event is over.
-  useEffect(() => setShowNext(Date.now() < Date.parse("2027-01-18T00:00:00+05:45")), []);
+  // The page is rendered at build time, so the visitor's clock decides whether the event is still ahead.
+  useEffect(() => {
+    const check = () => setShowNext(Date.now() < Date.parse("2027-01-18T00:00:00+05:45"));
+    check();
+    const timer = setInterval(check, 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
