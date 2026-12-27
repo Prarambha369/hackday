@@ -28,7 +28,7 @@ export const EVENT = {
     maps: "https://www.google.com/maps/search/?api=1&query=Lumbini+World+School+Tilottama",
   },
   social: {
-    instagram: "https://www.instagram.com/butwalhacks/",
+    instagram: "https://www.instagram.com/butwal.hacks/",
     linkedin: "https://www.linkedin.com/company/butwalhacks/",
     github: "https://github.com/Prarambha369/Butwal-Hacks",
   },

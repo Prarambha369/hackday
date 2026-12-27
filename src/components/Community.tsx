@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Instagram } from "lucide-react";
+import { EVENT } from "@/data/event";
 
 const Community = () => {
   return (
@@ -19,7 +20,7 @@ const Community = () => {
             size="lg" 
             variant="outline" 
             className="gap-2"
-            onClick={() => window.open('https://www.instagram.com/direct/t/758290143656900/', '_blank')}
+            onClick={() => window.open(EVENT.social.instagram, '_blank', 'noopener,noreferrer')}
           >
             <Instagram className="w-5 h-5" />
             Follow on Instagram
