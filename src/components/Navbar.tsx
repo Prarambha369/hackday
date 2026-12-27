@@ -10,7 +10,11 @@ import { useNavigate } from "react-router-dom";
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showNext, setShowNext] = useState(true);
   const navigate = useNavigate();
+
+  // The page is rendered at build time, so the visitor's clock decides when the event is over.
+  useEffect(() => setShowNext(Date.now() < Date.parse("2027-01-18T00:00:00+05:45")), []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,6 +52,14 @@ const Navbar = () => {
         isScrolled ? "bg-background shadow-lg" : "bg-transparent"
       }`}
     >
+      {showNext && !isScrolled && (
+        <p className="bg-foreground text-background text-center text-xs sm:text-sm font-semibold px-4 py-2">
+          Next: CyberUtsav Lumbini, 15 to 17 January.{" "}
+          <a href="https://cyberutsavlumbini.butwalhacks.com" className="underline underline-offset-4">
+            Register free.
+          </a>
+        </p>
+      )}
       <div className="container mx-auto px-4">
         <div className={`flex items-center justify-between ${isScrolled ? 'py-2' : 'py-4'} transition-all duration-300`}>
           <a

@@ -5,7 +5,7 @@ const Team = () => {
     { name: "Bedant Gautam" },
     { name: "Saksham Gyawali" },
     { name: "Basanta Aryal" },
-    { name: "Prarambha Bashyal", email: "Prarambha@butwalhacks.com" },
+    { name: "Prarambha Bashyal" },
     { name: "Hardik Chapagain", email: "Hardik@butwalhacks.com" },
     { name: "Rabin Chudali", email: "Rabin@butwalhacks.com" },
   ];

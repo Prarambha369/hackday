@@ -37,7 +37,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background pt-8">
 
       {/* Floating Icons */}
       <div className="absolute top-32 right-1/4 animate-float hidden lg:block">
